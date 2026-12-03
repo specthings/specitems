@@ -69,6 +69,14 @@ specitems.itemmapper module
    :show-inheritance:
    :undoc-members:
 
+specitems.inspection module
+---------------------------
+
+.. automodule:: specitems.inspection
+   :members:
+   :show-inheritance:
+   :undoc-members:
+
 specitems.items module
 ----------------------
 
