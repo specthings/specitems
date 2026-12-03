@@ -56,6 +56,7 @@ specpickle = "specitems.clipickle:clipickle"
 specdocitems = "specitems.clispecdoc:clispecdocitems"
 spechash = "specitems.clihash:clihash"
 specyamlquery = "specitems.cliyamlquery:cliyamlquery"
+specupdatedigests = "specitems.cliupdatedigests:cliupdatedigests"
 specverify = "specitems.cliverify:cliverify"
 spectypeview = "specitems.clitypeview:clitypeview"
 
