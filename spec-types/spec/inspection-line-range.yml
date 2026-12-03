@@ -1,0 +1,19 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: spec-member
+  uid: root
+spec-description: null
+spec-example: null
+spec-info:
+  list:
+    description: |
+      It shall be a pair of the first and the last line of an inspected line
+      range.  The first line shall not be after the last line.  A range which
+      is no such pair or which is not in the file covers no content.
+    spec-type: inspection-line-number
+spec-name: Inspection Line Range
+spec-type: inspection-line-range
+type: spec

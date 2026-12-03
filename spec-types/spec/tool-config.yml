@@ -22,6 +22,12 @@ spec-info:
         description: |
           It shall be the item cache of the configuration.
         spec-type: tool-item-cache
+      reference-directories:
+        description: |
+          It shall map the UID of a reference to the directory which holds the
+          files of the referenced work.  A relative directory is relative to
+          the directory of the configuration file.
+        spec-type: str-to-str
       tasks:
         description: |
           It shall be the tasks of the configuration.

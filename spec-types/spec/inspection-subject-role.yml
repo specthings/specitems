@@ -1,0 +1,32 @@
+SPDX-License-Identifier: CC-BY-SA-4.0 OR BSD-2-Clause
+copyrights:
+- Copyright (C) 2026 embedded brains GmbH & Co. KG
+enabled-by: true
+links:
+- role: spec-member
+  uid: root
+- role: spec-refinement
+  spec-key: role
+  spec-value: inspection-subject
+  uid: link
+spec-description: null
+spec-example: null
+spec-info:
+  dict:
+    attributes:
+      scopes:
+        description: |
+          It shall be the list of inspected scopes of the link target.
+        spec-type: inspection-scope-list
+    description: |
+      It defines the inspection subject role of links.  The link source shall
+      record an inspection.  The link target shall be the subject of the
+      inspection.  For file scopes the link target shall have a directory.  The
+      directory of a reference is given by the reference-directories attribute
+      of the tool configuration or by the link source of a reference directory
+      link.  For item scopes the link target shall be the inspected item
+      itself.
+    mandatory-attributes: all
+spec-name: Inspection Subject Link Role
+spec-type: inspection-subject-role
+type: spec

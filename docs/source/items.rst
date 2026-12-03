@@ -1110,6 +1110,12 @@ item-cache
     The attribute value shall be a :ref:`SpecTypeToolItemCache`. It shall be
     the item cache of the configuration.
 
+reference-directories
+    The attribute value shall be a :ref:`SpecTypeStringToStringMapping`. It
+    shall map the UID of a reference to the directory which holds the files of
+    the referenced work.  A relative directory is relative to the directory of
+    the configuration file.
+
 tasks
     The attribute value shall be a list. Each list element shall be a
     :ref:`SpecTypeToolTask`. It shall be the tasks of the configuration.
@@ -1412,6 +1418,150 @@ This type refines the :ref:`SpecTypeLink` through the ``role`` attribute if the
 value is ``glossary-refinement``. It defines the glossary refinement role of
 links.
 
+.. _SpecTypeInspectionAnchor:
+
+Inspection Anchor
+=================
+
+The value shall be a string. It shall state how the line ranges of a file scope
+are bound to the file.
+
+line     The ranges cover the lines with their recorded numbers.
+
+content     The ranges cover a block of lines which may move within the file.
+If the recorded lines do not match the digest, then the check     searches the
+file for the ranges shifted by the same offset.  The     nearest match wins.
+
+The anchor has no effect for a scope without line ranges. The value shall be an
+element of
+
+- "``content``", and
+
+- "``line``".
+
+This type is used by the following types:
+
+- :ref:`SpecTypeInspectionFileScope`
+
+.. _SpecTypeInspectionFileScope:
+
+Inspection File Scope
+=====================
+
+This type refines the :ref:`SpecTypeInspectionScope` through the ``scope``
+attribute if the value is ``file``. This set of attributes specifies an
+inspected file. All explicit attributes shall be specified. The explicit
+attributes for this type are:
+
+anchor
+    The attribute value shall be an :ref:`SpecTypeInspectionAnchor`. It shall
+    state how the line ranges are bound to the file.
+
+file
+    The attribute value shall be a string. It shall be the path to the
+    inspected file relative to the directory of the link target.
+
+ranges
+    The attribute value shall be an :ref:`SpecTypeInspectionLineRangeList`. If
+    the value is present, then it shall be the list of inspected line ranges,
+    otherwise the whole file is inspected.
+
+.. _SpecTypeInspectionItemScope:
+
+Inspection Item Scope
+=====================
+
+This type refines the :ref:`SpecTypeInspectionScope` through the ``scope``
+attribute if the value is ``item``. This set of attributes specifies an
+inspected item.  The inspected item is the link target.  The digest covers the
+item data without its SPDX-License-Identifier and copyrights attributes.
+
+.. _SpecTypeInspectionLineRangeList:
+
+Inspection Line Range List
+==========================
+
+A value of this type shall be of one of the following variants:
+
+- The value may be a list. Each list element shall be a list. Each list element
+  shall be an :ref:`SpecTypeInspectionLineNumber`. If the value is present,
+  then it shall be the list of inspected line ranges.
+
+- There may be no value (null).
+
+This type is used by the following types:
+
+- :ref:`SpecTypeInspectionFileScope`
+
+.. _SpecTypeInspectionOptionalHash:
+
+Inspection Optional Hash
+========================
+
+A value of this type shall be of one of the following variants:
+
+- There may be no value (null).
+
+- The value may be a string. If the value is present, then it shall be the
+  digest of the inspected content encoded in base64url, otherwise the scope is
+  not baselined.  A file scope uses a SHA512 digest of the inspected bytes.  An
+  item scope uses the SHA256 digest of the item data computed by the specitems
+  data_digest() function. The value
+
+  - shall match with the regular expression "``^[A-Za-z0-9+_=-]{44}$``",
+
+  - or, shall match with the regular expression "``^[A-Za-z0-9+_=-]{88}$``".
+
+This type is used by the following types:
+
+- :ref:`SpecTypeInspectionScope`
+
+.. _SpecTypeInspectionScope:
+
+Inspection Scope
+================
+
+This set of attributes specifies an inspected scope. All explicit attributes
+shall be specified. The explicit attributes for this type are:
+
+hash
+    The attribute value shall be an :ref:`SpecTypeInspectionOptionalHash`. It
+    shall be the digest of the inspected content.
+
+scope
+    The attribute value shall be a :ref:`SpecTypeName`. It shall be the kind of
+    the scope.
+
+This type is refined by the following types:
+
+- :ref:`SpecTypeInspectionFileScope`
+
+- :ref:`SpecTypeInspectionItemScope`
+
+This type is used by the following types:
+
+- :ref:`SpecTypeInspectionSubjectLinkRole`
+
+.. _SpecTypeInspectionSubjectLinkRole:
+
+Inspection Subject Link Role
+============================
+
+This type refines the :ref:`SpecTypeLink` through the ``role`` attribute if the
+value is ``inspection-subject``. It defines the inspection subject role of
+links.  The link source shall record an inspection.  The link target shall be
+the subject of the inspection.  For file scopes the link target shall have a
+directory.  The directory of a reference is given by the reference-directories
+attribute of the tool configuration or by the link source of a reference
+directory link.  For item scopes the link target shall be the inspected item
+itself. All explicit attributes shall be specified. The explicit attributes for
+this type are:
+
+scopes
+    The attribute value shall be a list. Each list element shall be an
+    :ref:`SpecTypeInspectionScope`. It shall be the list of inspected scopes of
+    the link target.
+
 .. _SpecTypeIntegerAssert:
 
 Integer Assert
@@ -1513,9 +1663,13 @@ This type is refined by the following types:
 
 - :ref:`SpecTypeGlossaryRefinementLinkRole`
 
+- :ref:`SpecTypeInspectionSubjectLinkRole`
+
 - :ref:`SpecTypeProxyMemberLinkRole`
 
 - :ref:`SpecTypeReferenceContributorLinkRole`
+
+- :ref:`SpecTypeReferenceDirectoryLinkRole`
 
 - :ref:`SpecTypeReferenceLinkRole`
 
@@ -1599,6 +1753,8 @@ This type is used by the following types:
 - :ref:`SpecTypeGlossaryItemType`
 
 - :ref:`SpecTypeInlineItemType`
+
+- :ref:`SpecTypeInspectionScope`
 
 - :ref:`SpecTypeLink`
 
@@ -1729,6 +1885,17 @@ specified. The explicit attributes for this type are:
 field
     The attribute value shall be a :ref:`SpecTypeReferenceContributorField`. It
     shall be the field of the reference to which the contributor contributes.
+
+.. _SpecTypeReferenceDirectoryLinkRole:
+
+Reference Directory Link Role
+=============================
+
+This type refines the :ref:`SpecTypeLink` through the ``role`` attribute if the
+value is ``reference-directory``. It defines the reference directory role of
+links.  The link source shall hold the files of the referenced work in its
+directory.  The link target shall be a reference.  In one context, at most one
+link source shall provide the directory of a reference.
 
 .. _SpecTypeReferenceLinkRole:
 
@@ -2434,6 +2601,19 @@ This type is used by the following types:
 - :ref:`SpecTypeMiscellaneousReference`
 
 - :ref:`SpecTypeTechnicalReportReference`
+
+.. _SpecTypeStringToStringMapping:
+
+String to String Mapping
+========================
+
+This set of attributes specifies a mapping from one string to another string.
+Generic attributes may be specified. Each generic attribute key shall be a
+string. Each generic attribute value shall be a string.
+
+This type is used by the following types:
+
+- :ref:`SpecTypeToolConfigurationItemType`
 
 .. _SpecTypeTextInMySTFormat:
 
