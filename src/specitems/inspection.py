@@ -124,7 +124,8 @@ def scope_name(scope: dict) -> str:
         return "item"
     if scope["ranges"] is None:
         return f"file {scope['file']}"
-    ranges = ",".join(f"{begin}:{last}" for begin, last in scope["ranges"])
+    ranges = ",".join(":".join(str(number) for number in line_range)
+                      for line_range in scope["ranges"])
     return f"file {scope['file']} lines {ranges}"
 
 
