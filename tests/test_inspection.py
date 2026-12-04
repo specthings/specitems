@@ -198,6 +198,13 @@ def test_inspection_ranges(tmpdir):
             scope, target,
             _directory_of) == (ScopeState.LOST,
                                "the inspected content does not exist")
+    item = cache["/check/scopes"]
+    scope = next(item.links_to_parents("inspection-subject"))["scopes"][1]
+    scope["ranges"] = [[1]]
+    scope["hash"] = "x"
+    result = check_inspection_subjects(item, _directory_of)[1]
+    assert (result.state, result.scope) == (ScopeState.LOST,
+                                            "file b.txt lines 1")
     digest, ranges = locate_scope(_file_scope([[4, 5]]), target, _directory_of)
     assert ranges == [(4, 5)]
 
