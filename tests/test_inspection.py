@@ -110,8 +110,17 @@ def test_inspection(tmpdir):
         dst.write("zero\none\nTWO\nthree\nfour\nfive\n")
     assert _states(item, _directory_of)[1][0] == ScopeState.STALE
 
+    # Add an attribute to the inspected item which the digest does not cover.
+    document = cache["/ref/document"]
+    document.data["x"] = "y"
+    assert _states(item, _directory_of)[3][0] == ScopeState.STALE
+    excluded_keys = ("SPDX-License-Identifier", "copyrights", "x")
+    results = check_inspection_subjects(item, _directory_of, excluded_keys)
+    assert results[3].state == ScopeState.VALID
+    del document.data["x"]
+
     # Change the inspected item.
-    cache["/ref/document"].data["title"] = "Other"
+    document.data["title"] = "Other"
     assert _states(item, _directory_of)[3][0] == ScopeState.STALE
 
     # Remove the content.
