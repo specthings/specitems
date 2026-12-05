@@ -178,8 +178,11 @@ def _file_digest(scope: dict,
 
 
 def locate_scope(
-        scope: dict, target: Item,
-        directory_of: DirectoryOf) -> tuple[str | None, Ranges | None]:
+    scope: dict,
+    target: Item,
+    directory_of: DirectoryOf,
+    excluded_keys: tuple[str, ...] = ITEM_DIGEST_EXCLUDED_KEYS
+) -> tuple[str | None, Ranges | None]:
     """
     Return the digest of the inspected content, or None if it is absent, and
     the line ranges which the content covers in the file.
@@ -188,13 +191,15 @@ def locate_scope(
         scope: The file or item scope.
         target: The target of the inspection subject link.
         directory_of: Maps the target to its directory.
+        excluded_keys: The item data keys which the digest of an item scope
+            does not cover.
 
     Raises:
         ValueError: The scope is neither a file nor an item scope.
     """
     kind = scope["scope"]
     if kind == "item":
-        return item_digest(target), None
+        return item_digest(target, excluded_keys), None
     if kind != "file":
         raise ValueError(f"cannot locate a scope of kind '{kind}'")
     directory = _directory(target, directory_of)
@@ -203,8 +208,12 @@ def locate_scope(
     return _file_digest(scope, directory)
 
 
-def check_scope(scope: dict, target: Item,
-                directory_of: DirectoryOf) -> tuple[ScopeState, str]:
+def check_scope(
+    scope: dict,
+    target: Item,
+    directory_of: DirectoryOf,
+    excluded_keys: tuple[str, ...] = ITEM_DIGEST_EXCLUDED_KEYS
+) -> tuple[ScopeState, str]:
     """
     Return the state of the file or item scope and its detail.
 
@@ -212,6 +221,8 @@ def check_scope(scope: dict, target: Item,
         scope: The file or item scope.
         target: The target of the inspection subject link.
         directory_of: Maps the target to its directory.
+        excluded_keys: The item data keys which the digest of an item scope
+            does not cover.
     """
     if scope["scope"] == "file" and _directory(target, directory_of) is None:
         return (ScopeState.NOT_CHECKED,
@@ -219,7 +230,7 @@ def check_scope(scope: dict, target: Item,
     expected = scope["hash"]
     if expected is None:
         return ScopeState.NOT_BASELINED, "no digest is recorded"
-    actual, ranges = locate_scope(scope, target, directory_of)
+    actual, ranges = locate_scope(scope, target, directory_of, excluded_keys)
     if actual is None:
         return ScopeState.LOST, "the inspected content does not exist"
     if actual != expected:
@@ -231,8 +242,11 @@ def check_scope(scope: dict, target: Item,
     return ScopeState.VALID, detail
 
 
-def check_inspection_subjects(item: Item,
-                              directory_of: DirectoryOf) -> list[ScopeResult]:
+def check_inspection_subjects(
+    item: Item,
+    directory_of: DirectoryOf,
+    excluded_keys: tuple[str, ...] = ITEM_DIGEST_EXCLUDED_KEYS
+) -> list[ScopeResult]:
     """
     Return the check results of the scopes of the inspection subject links of
     the item.
@@ -241,12 +255,15 @@ def check_inspection_subjects(item: Item,
         item: The item with the inspection subject links.
         directory_of: Maps the target of an inspection subject link to its
             directory.
+        excluded_keys: The item data keys which the digest of an item scope
+            does not cover.
     """
     results: list[ScopeResult] = []
     for link in item.links_to_parents("inspection-subject",
                                       is_link_enabled=link_is_enabled):
         for scope in link["scopes"]:
-            state, detail = check_scope(scope, link.item, directory_of)
+            state, detail = check_scope(scope, link.item, directory_of,
+                                        excluded_keys)
             results.append(
                 ScopeResult(state, link.item.uid, scope_name(scope), detail))
     return results
